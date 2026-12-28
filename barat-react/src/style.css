@@ -1,0 +1,112 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-[#2a0308] text-[#ffe9c2] overflow-x-hidden;
+    font-family: Marcellus, serif;
+  }
+  .script {
+    @apply text-[#ffcf5c];
+    font-family: Rochester, cursive;
+    font-size: clamp(2.7rem, 12vw, 5rem);
+    line-height: 1.15;
+  }
+  canvas {
+    @apply fixed inset-0 w-full h-full;
+    pointer-events: none;
+  }
+  .door {
+    @apply fixed top-0 bottom-0 w-1/2;
+    background: repeating-linear-gradient(45deg, #0000 0 26px, #ffcf5c33 26px 28px),
+      repeating-linear-gradient(-45deg, #0000 0 26px, #ffcf5c33 26px 28px), #0b4f55;
+    border: 8px double #ffcf5c;
+    transition: transform 2.8s cubic-bezier(.7, 0, .25, 1) .5s;
+    z-index: 20;
+  }
+  #left { @apply left-0; transform-origin: left; }
+  #right { @apply right-0; transform-origin: right; }
+  .open #left { transform: perspective(1200px) rotateY(-105deg); }
+  .open #right { transform: perspective(1200px) rotateY(105deg); }
+  #drum {
+    @apply fixed z-30 left-1/2 top-[62%] -translate-x-1/2;
+    width: 170px;
+    height: 170px;
+    border-radius: 50%;
+    background: #a80f2a;
+    border: 8px solid #ffcf5c;
+    font-size: 1.2rem;
+    animation: beat 1s infinite;
+  }
+  .open #drum {
+    opacity: 0;
+    visibility: hidden;
+    transition: .5s;
+  }
+  @keyframes beat {
+    15% { transform: scale(1.1); }
+    30% { transform: scale(1); }
+  }
+  .btn {
+    @apply bg-[#ffcf5c] text-[#2a0308] px-[18px] py-[6px] inline-block rounded;
+  }
+  #title {
+    @apply fixed z-30 top-4 left-1/2 -translate-x-1/2;
+    width: min(92vw, 34rem);
+    padding: 0.5rem 1rem 1rem;
+    background: #5c0815;
+    border: 4px double #ffcf5c;
+    border-radius: 12px;
+    transition: .6s;
+    text-align: center;
+  }
+  #title .script {
+    font-size: clamp(2.2rem, min(11vw, 11vh), 4.5rem);
+  }
+  .open #title {
+    opacity: 0;
+    visibility: hidden;
+  }
+  #ring {
+    @apply fixed z-29 left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2;
+    width: 170px;
+    height: 170px;
+    border: 4px solid #ffcf5c;
+    border-radius: 50%;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .open #ring {
+    animation: wave 1.2s ease-out;
+  }
+  @keyframes wave {
+    from { opacity: 1; transform: scale(1); }
+    to { opacity: 0; transform: scale(9); }
+  }
+  .arch {
+    @apply border border-[#ffcf5c] bg-[#5c0815e6] px-5 pt-24 pb-10;
+    border-radius: 50% 50% 0 0 / 22% 22% 0 0;
+    box-shadow: 0 0 0 8px #2a0308, 0 0 0 10px #ffcf5c;
+  }
+  .arch > * {
+    opacity: 0;
+  }
+  .open .arch > * {
+    animation: up 1s ease forwards;
+  }
+  .open .arch > :nth-child(1) { animation-delay: 2s; }
+  .open .arch > :nth-child(2) { animation-delay: 2.6s; }
+  .open .arch > :nth-child(3) { animation-delay: 3.1s; }
+  .open .arch > :nth-child(4) { animation-delay: 3.5s; }
+  .open .arch > :nth-child(n+5) { animation-delay: 4.2s; }
+  @keyframes up {
+    from { opacity: 0; transform: translateY(30px) scale(.9); }
+    to { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .arch > * { opacity: 1 !important; }
+    * { animation: none !important; transition: none !important; }
+    canvas { display: none; }
+  }
+}

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barat of Ahmed Asif Ali | 22 January 2027</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link href="https://fonts.googleapis.com/css2?family=Rochester&family=Marcellus&display=swap" rel="stylesheet">
+<style>
+  body{background:#2a0308;color:#ffe9c2;font-family:Marcellus,serif;overflow-x:hidden}
+  .script{font-family:Rochester,cursive;color:#ffcf5c;font-size:clamp(2.7rem,12vw,5rem);line-height:1.15}
+  canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+  .door{position:fixed;top:0;bottom:0;width:50%;background:repeating-linear-gradient(45deg,#0000 0 26px,#ffcf5c33 26px 28px),repeating-linear-gradient(-45deg,#0000 0 26px,#ffcf5c33 26px 28px),#0b4f55;border:8px double #ffcf5c;transition:transform 2s ease-in-out;z-index:20}
+  #left{left:0}#right{right:0}
+  .open #left{transform:translateX(-101%)}.open #right{transform:translateX(101%)}
+  #drum{position:fixed;z-index:30;left:50%;top:50%;translate:-50% -50%;width:170px;height:170px;border-radius:50%;background:#a80f2a;border:8px solid #ffcf5c;font-size:1.2rem;animation:beat 1s infinite}
+  @keyframes beat{15%{scale:1.1}30%{scale:1}}
+  .open #drum{opacity:0;visibility:hidden;transition:.5s}
+  .btn{background:#ffcf5c;color:#2a0308;padding:.7rem 1.3rem;display:inline-block;border-radius:4px}
+  .btn:focus-visible,#drum:focus-visible{outline:3px solid #fff}
+  .arch{border:3px solid #ffcf5c;border-radius:50% 50% 0 0/22% 22% 0 0;background:#5c0815e6;box-shadow:0 0 0 8px #2a0308,0 0 0 10px #ffcf5c}
+  .door{transition:transform 2.8s cubic-bezier(.7,0,.25,1) .5s}
+  #left{transform-origin:left}#right{transform-origin:right}
+  .open #left{transform:perspective(1200px) rotateY(-105deg)}.open #right{transform:perspective(1200px) rotateY(105deg)}
+  #title{position:fixed;z-index:30;top:4vh;left:50%;translate:-50% 0;width:min(92vw,34rem);padding:.5rem 1rem 1rem;background:#5c0815;border:4px double #ffcf5c;border-radius:12px;transition:.6s}
+  #title .script{font-size:clamp(2.2rem,min(11vw,11vh),4.5rem)}
+  #drum{top:62%!important}
+  #ring{position:fixed;z-index:29;left:50%;top:50%;width:170px;height:170px;margin:-85px;border:4px solid #ffcf5c;border-radius:50%;opacity:0;pointer-events:none}
+  .open #ring{animation:wave 1.2s ease-out}
+  @keyframes wave{from{opacity:1}to{transform:scale(9);opacity:0}}
+  .open #title{opacity:0;visibility:hidden}
+  .arch>*{opacity:0}
+  .open .arch>*{animation:up 1s ease forwards}
+  .open .arch>:nth-child(1){animation-delay:2s}.open .arch>:nth-child(2){animation-delay:2.6s}
+  .open .arch>:nth-child(3){animation-delay:3.1s}.open .arch>:nth-child(4){animation-delay:3.5s}
+  .open .arch>:nth-child(n+5){animation-delay:4.2s}
+  @keyframes up{from{opacity:0;transform:translateY(30px) scale(.9)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.arch>*{opacity:1!important}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}canvas{display:none}}
+</style>
+</head>
+<body class="text-center">
+<canvas id="sky" aria-hidden="true"></canvas>
+<div id="left" class="door"></div><div id="right" class="door"></div>
+<div id="title"><p class="script">Shaadi Mubarak</p><p class="text-xl">The Barat of Ahmed Asif Ali</p></div>
+<div id="ring" aria-hidden="true"></div>
+<button id="drum">Tap the dhol<br>to open</button>
+
+<main class="relative max-w-xl mx-auto px-5 py-10">
+  <div class="arch px-5 pt-24 pb-10">
+    <p class="text-lg">Mr. &amp; Mrs. Asif Mehmood<br>joyfully invite you to the Barat of their son</p>
+    <h1 class="script mt-5">Ahmed Asif Ali</h1>
+    <p class="text-xl">with</p>
+    <h2 class="script">Bushra Afzaal</h2>
+    <p class="mt-8 text-2xl">Friday, 22 January 2027<br>6:00 pm</p>
+    <p class="mt-4 text-3xl">Montreal Marquee</p>
+    <div id="count" class="grid grid-cols-4 gap-2 mt-8" aria-label="Time left until the Barat"></div>
+    <div class="flex flex-wrap justify-center gap-3 mt-8">
+      <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Montreal+Marquee">View map</a>
+      <a class="btn" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Barat+of+Ahmed+Asif+Ali&dates=20270122T130000Z/20270122T170000Z&location=Montreal+Marquee">Add to calendar</a>
+      <button id="mute" class="btn">Pause music</button>
+    </div>
+  </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+
+/* Fireworks */
+const cv = $('sky'), c = cv.getContext('2d');
+let sparks = [], opened = false;
+const size = () => { cv.width = innerWidth; cv.height = innerHeight; };
+size(); addEventListener('resize', size);
+function burst(x, y) {
+  const hue = [42, 345, 175, 20][Math.random() * 4 | 0];
+  for (let i = 0; i < 50; i++) {
+    const a = Math.random() * 6.28, v = Math.random() * 3 + 1;
+    sparks.push({ x, y, dx: Math.cos(a) * v, dy: Math.sin(a) * v, life: 1, hue });
+  }
+}
+(function draw() {
+  c.clearRect(0, 0, cv.width, cv.height);
+  sparks = sparks.filter(p => p.life > 0);
+  for (const p of sparks) {
+    p.x += p.dx; p.y += p.dy; p.dy += .03; p.life -= .012;
+    c.fillStyle = `hsla(${p.hue},90%,65%,${p.life})`;
+    c.fillRect(p.x, p.y, 3, 3);
+  }
+  requestAnimationFrame(draw);
+})();
+
+/* Original dhol and shehnai-style tune made with Web Audio */
+let ctx, timer, step = 0, playing = false;
+const tune = [67,71,72,74,72,71,67,69, 71,72,71,69,67,65,67,67];
+function sound(f, len, vol, type, end) {
+  const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  if (end) o.frequency.exponentialRampToValueAtTime(end, t + len);
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(.001, t + len);
+  o.connect(g).connect(ctx.destination);
+  o.start(t); o.stop(t + len);
+}
+function music(on) {
+  playing = on;
+  $('mute').textContent = on ? 'Pause music' : 'Play music';
+  clearInterval(timer);
+  if (!on) return;
+  ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+  ctx.resume();
+  timer = setInterval(() => {
+    const s = step++ % 16;
+    if ([0, 3, 6, 8, 11, 14].includes(s % 16)) sound(140, .25, .35, 'sine', 45);
+    if (s % 2) sound(330, .07, .1, 'triangle', 200);
+    sound(440 * 2 ** ((tune[s] - 69) / 12), .22, .05, 'sawtooth');
+  }, 230);
+}
+
+$('drum').onclick = () => {
+  if (opened) return;
+  opened = true;
+  document.body.classList.add('open');
+  try { music(true); } catch (e) { console.warn(e); }
+  scrollTo(0, 0);
+  for (let i = 0; i < 9; i++) setTimeout(() => burst(innerWidth * (.15 + Math.random() * .7), innerHeight * (.1 + Math.random() * .5)), 900 + i * 250);
+  setInterval(() => !document.hidden && burst(Math.random() * cv.width, Math.random() * cv.height * .6), 900);
+};
+$('mute').onclick = () => music(!playing);
+
+function countdown() {
+  const s = Math.max(0, (new Date('2027-01-22T18:00:00+05:00') - Date.now()) / 1000);
+  $('count').innerHTML = Object.entries({ days: s / 86400, hours: s / 3600 % 24, minutes: s / 60 % 60, seconds: s % 60 })
+    .map(([k, v]) => `<div class="border border-amber-300/60 py-2"><b class="block text-2xl">${Math.floor(v)}</b><span class="text-sm">${k}</span></div>`).join('');
+}
+countdown();
+setInterval(countdown, 1000);
+</script>
+</body>
+</html>
