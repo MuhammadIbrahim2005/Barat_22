@@ -37,16 +37,11 @@
     background: #a80f2a;
     border: 8px solid #ffcf5c;
     font-size: 1.2rem;
-    animation: beat 1s infinite;
   }
   .open #drum {
     opacity: 0;
     visibility: hidden;
     transition: .5s;
-  }
-  @keyframes beat {
-    15% { transform: scale(1.1); }
-    30% { transform: scale(1); }
   }
   .btn {
     @apply bg-[#ffcf5c] text-[#2a0308] px-[18px] py-[6px] inline-block rounded;
